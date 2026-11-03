@@ -6,7 +6,6 @@ import java.util.Scanner;
 public class CajaRegistradora {
 
 	public static void main(String[] args) {
-		// TODO Auto-generated method stub
 		Scanner sc = new Scanner(System.in);
         sc.useLocale(Locale.US);
         final double IVA = 0.15;
@@ -14,8 +13,11 @@ public class CajaRegistradora {
         // Catálogo: un arreglo de objetos (cada producto es una sola cosa)
         Producto[] catalogo = {
             // TODO 1: crear los 5 productos del Lab S3 con new Producto(...)
-            //         Cuaderno 2.50 10 · Esfero 0.75 50 · Borrador 0.40 30
-            //         Regla 1.20 0 · Carpeta 3.10 8
+            new Producto("Cuaderno", 2.50, 10, "Papelería"),
+            new Producto("Esfero",   0.75, 50, "Escritura"),
+            new Producto("Borrador", 0.40, 30, "Escritura"),
+            new Producto("Regla",    1.20,  0, "Geometría"),
+            new Producto("Carpeta",  3.10,  8, "Papelería")
         };
         int[] carrito = new int[catalogo.length];   // unidades compradas
  
@@ -36,10 +38,15 @@ public class CajaRegistradora {
  
             switch (opcion) {
                 case 1 -> {
-                    System.out.printf("%-4s %-10s %7s %6s%n",
-                            "Cód", "Producto", "Precio", "Stock");
+                    System.out.printf("%-4s %-10s %7s %6s  %-10s%n",
+                            "Cód", "Producto", "Precio", "Stock", "Categoría");
                     // TODO 2: recorrer catalogo y mostrar código (i + 1),
                     //         nombre, precio y stock con el formato del Lab S3
+                    for (int i = 0; i < catalogo.length; i++) {
+                        System.out.printf(Locale.US, "%-4d %-10s %7.2f %6d  %-10s%n",
+                                i + 1, catalogo[i].nombre, catalogo[i].precio,
+                                catalogo[i].stock, catalogo[i].categoria);
+                    }
                 }
                 case 2 -> {
                     int codigo;
@@ -66,6 +73,15 @@ public class CajaRegistradora {
                     //         carrito[k], restarla del stock y mostrar
                     //         "Agregado: ..."; si no, mostrar
                     //         "Stock insuficiente (disponible: N)"
+                    Producto p = catalogo[k];          // referencia al objeto del arreglo
+                    if (cantidad <= p.stock) {
+                        carrito[k] += cantidad;
+                        p.stock -= cantidad;           // cambia el producto del catálogo
+                        System.out.println("Agregado: " + cantidad + " x " + p.nombre);
+                    } else {
+                        System.out.println("Stock insuficiente (disponible: "
+                                + p.stock + ")");
+                    }
                 }
                 case 3 -> {
                     double subtotal = 0;
@@ -73,6 +89,15 @@ public class CajaRegistradora {
                     // TODO 4: recorrer el carrito; si carrito[i] > 0, calcular
                     //         linea = carrito[i] * precio, sumarla al
                     //         subtotal e imprimir "%-10s %3d x %5.2f %8.2f%n"
+                    for (int i = 0; i < carrito.length; i++) {
+                        if (carrito[i] > 0) {
+                            double linea = carrito[i] * catalogo[i].precio;
+                            subtotal += linea;
+                            System.out.printf(Locale.US, "%-10s %3d x %5.2f %8.2f%n",
+                                    catalogo[i].nombre, carrito[i],
+                                    catalogo[i].precio, linea);
+                        }
+                    }
                     double porcentaje;
                     if (subtotal >= 100) {
                         porcentaje = 0.10;
